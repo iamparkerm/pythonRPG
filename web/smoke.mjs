@@ -41,8 +41,29 @@ try {
       await shot("error");
       throw Error("loading");
     });
+  async function panelFits() {
+    const bounds = await page.locator("main").boundingBox();
+    const view = page.viewportSize();
+    assert.ok(bounds && view && bounds.x >= -1 && bounds.y >= -1 &&
+      bounds.x + bounds.width <= view.width + 1 && bounds.y + bounds.height <= view.height + 1,
+      "Journal must fit inside the viewport");
+  }
+  assert.equal(await page.locator("main button").count(),5);
+  assert.equal(await page.locator("main").getAttribute("data-phase"),"character_selection");
+  assert.ok(await page.locator("canvas").isVisible());
+  const canvas=await page.locator("canvas").evaluate(c=>({width:c.width,height:c.height}));
+  assert.ok(canvas.width>400 && canvas.height>300,"Renderer should have a usable framebuffer");
+  await panelFits();
   await shot("intro");
+  await page.setViewportSize({width:640,height:560});
+  await panelFits();
+  await shot("intro-narrow");
+  await page.setViewportSize({width:960,height:640});
   await press("5");
+  await page.locator("aside .area-name").waitFor();
+  assert.match(await page.locator("aside").innerText(),/16 knowledge/);
+  assert.equal(await page.locator("header .knowledge-track").count(),1);
+  await panelFits();
   await press("r");
   assert.match(await page.locator("header").innerText(), /8\/8/);
   await shot("walk");
@@ -54,6 +75,8 @@ try {
   );
   await page.keyboard.up("w");
   await press("e");
+  assert.equal(await page.locator("main").getAttribute("data-phase"),"combat");
+  await panelFits();
   await shot("fight");
   await press("u");
   assert.match(await page.locator("header").innerText(), /9\/8/);
@@ -78,6 +101,8 @@ try {
   });
   console.log(result, errors);
   assert.match(result, /Professor/);
+  assert.equal(await page.locator("main").getAttribute("data-phase"),"boss_combat");
+  await panelFits();
   await shot("boss");
   await press("u");
   assert.match(await page.locator("main").innerText(), /THE END/);
@@ -105,6 +130,8 @@ try {
     });
   await page.keyboard.up("a");
   await press("e");
+  assert.equal(await page.locator("main").getAttribute("data-phase"),"book_selection");
+  await panelFits();
   await shot("library");
   await press("3");
   await press("b");
