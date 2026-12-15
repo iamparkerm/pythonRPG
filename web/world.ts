@@ -269,9 +269,21 @@ box(0, 6, -18, 5, 12, 5, brick);
 box(0, 12, -18, 5.6, 0.5, 5.6, cream);
 box(0, 14, -18, 4, 4, 4, slate, scene, new T.ConeGeometry(1, 1, 4)).rotation.y =
   Math.PI / 4;
-box(0, 10, -15.45, 1.25, 1.25, 0.15, cream, scene, leaf);
-box(0, 10.4, -15.25, 0.12, 0.8, 0.1, slate);
-box(0.28, 10, -15.25, 0.6, 0.12, 0.1, slate);
+// The clock is hand-painted at 128px, like a late-90s texture atlas.
+const clockArt=document.createElement("canvas");
+clockArt.width=clockArt.height=128;
+const face=clockArt.getContext("2d")!;
+face.fillStyle="#d7bc82"; face.beginPath();face.arc(64,64,61,0,Math.PI*2);face.fill();
+face.strokeStyle="#574231";face.lineWidth=5;face.stroke();
+face.strokeStyle="#987348";face.lineWidth=1;face.beginPath();face.arc(64,64,51,0,Math.PI*2);face.stroke();
+face.fillStyle="#443529"; face.font="bold 15px Georgia";face.textAlign="center";face.textBaseline="middle";
+for(let i=0;i<12;i++){const a=i*Math.PI/6;face.fillText(["XII","I","II","III","IV","V","VI","VII","VIII","IX","X","XI"][i],64+43*Math.sin(a),64-43*Math.cos(a));}
+face.lineWidth=4;face.strokeStyle="#49382d";face.lineCap="round";
+face.beginPath();face.moveTo(64,64);face.lineTo(84,79);face.moveTo(64,64);face.lineTo(40,38);face.stroke();
+face.fillStyle="#49382d";face.beginPath();face.arc(64,64,4,0,Math.PI*2);face.fill();
+const clockTexture=new T.CanvasTexture(clockArt);clockTexture.colorSpace=T.SRGBColorSpace;clockTexture.magFilter=T.NearestFilter;
+const clockFace=new T.Mesh(new T.CircleGeometry(0.91,24),new T.MeshBasicMaterial({map:clockTexture}));
+clockFace.position.set(0,10,-15.36);scene.add(clockFace);
 label("RED SQUARE", 0, 5, -15.3, 6);
 box(0,2.15,-15.3,2.65,4.1,0.18,0x593b32);
 box(0,2.14,-15.13,2.2,3.8,0.08,0x2c3136);
@@ -282,8 +294,19 @@ box(0,0.23,-13.45,2.6,0.40,1.1,0x61382b);
 box(0,0.89,-13.60,0.68,0.95,0.55,0x61382b);
 box(0,1.38,-13.60,0.85,0.12,0.7,cream);
 for (const s of [-1, 1]) {
-  box(4 * s, 4, -15, 1.7, 6, 0.2, 0x9c2037);
-  box(4 * s, 5, -14.87, 0.93, 0.93, 0.1, gold).rotation.z = 0.785;
+  // Fabric pennants with an original heraldic owl, rather than plain blocks.
+  const banner=document.createElement("canvas");banner.width=64;banner.height=192;
+  const pen=banner.getContext("2d")!;
+  pen.fillStyle="#7e293b";pen.beginPath();pen.moveTo(0,0);pen.lineTo(64,0);pen.lineTo(64,167);pen.lineTo(32,192);pen.lineTo(0,167);pen.closePath();pen.fill();
+  pen.strokeStyle="#d1aa64";pen.lineWidth=2;pen.beginPath();pen.moveTo(4,4);pen.lineTo(60,4);pen.lineTo(60,165);pen.lineTo(32,186);pen.lineTo(4,165);pen.closePath();pen.stroke();
+  pen.fillStyle="#d1aa64";pen.beginPath();pen.moveTo(15,48);pen.lineTo(25,56);pen.lineTo(39,56);pen.lineTo(49,48);pen.lineTo(48,92);pen.lineTo(32,108);pen.lineTo(16,92);pen.closePath();pen.fill();
+  pen.fillStyle="#7e293b";for(const x of [24,40]){pen.beginPath();pen.arc(x,71,6,0,Math.PI*2);pen.fill();}
+  pen.fillStyle="#f5dfab";pen.beginPath();pen.moveTo(29,80);pen.lineTo(35,80);pen.lineTo(32,88);pen.fill();
+  pen.fillStyle="#dfc08a";pen.textAlign="center";pen.font="bold 8px Georgia";pen.fillText("SEEK",32,126);pen.fillText("THE TRUTH",32,138);
+  const map=new T.CanvasTexture(banner);map.colorSpace=T.SRGBColorSpace;map.magFilter=T.NearestFilter;
+  const flag=new T.Mesh(new T.PlaneGeometry(1.85,5.55),new T.MeshBasicMaterial({map,alphaTest:0.45,side:T.DoubleSide}));
+  flag.position.set(4*s,4.3,-14.85);scene.add(flag);
+  box(4*s,7.1,-14.85,2.1,0.09,0.12,gold);
   for (let i = 0; i < 5; i++) person(i, s * (3 + i * 1.5), -14 + Math.sin(i));
 }
 // Open reading room
