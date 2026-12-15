@@ -1,161 +1,124 @@
-* {
-  box-sizing: border-box;
+/* Owl Town · autumn term. A late-90s journal HUD, with a restrained
+   oxblood / aged brass / ink palette and period-appropriate type. */
+:root {
+  color-scheme: dark;
+  --ink:#141b23;
+  --panel:#202b31;
+  --brass:#bd975f;
+  --gold:#f2d28c;
+  --paper:#f1dfb8;
+  --muted:#b8ac94;
 }
+* { box-sizing:border-box; }
 body {
-  margin: 0;
-  background: #111b30;
-  color: #fff0cc;
-  font:
-    17px/1.38 Georgia,
-    serif;
-  overflow: hidden;
+  margin:0; overflow:hidden; background:var(--ink); color:var(--paper);
+  font:16px/1.4 Georgia,"Times New Roman",serif;
 }
-canvas {
-  display: block;
-  image-rendering: pixelated;
+canvas { display:block; image-rendering:pixelated; }
+body::after {
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:1;
+  background:radial-gradient(ellipse at 50% 46%,transparent 42%,#131c2c38 79%,#131c2c66 100%);
 }
-main,
-header,
-aside,
-footer {
-  position: fixed;
-  background: #111c31f5;
-  border: 2px solid #e2ae60;
-  box-shadow:
-    0 0 0 4px #172038,
-    0 7px 18px #17203850;
-  border-radius: 5px;
-  padding: 13px 20px;
+main,header,aside,footer {
+  position:fixed; z-index:2;
+  background:
+    repeating-linear-gradient(0deg,#ffffff03 0px,#ffffff03 1px,transparent 1px,transparent 4px),
+    linear-gradient(155deg,#303b3bf7,#162127fa 76%);
+  border:1px solid var(--brass);
+  outline:1px solid #342d25;
+  outline-offset:3px;
+  box-shadow:0 0 0 3px #172025,0 8px 22px #1118228a,inset 0 0 0 3px #111b23;
+  padding:13px 19px;
 }
 main {
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: 60px;
-  width: min(870px, 94vw);
-  max-height: 42vh;
-  overflow: auto;
-  text-align: center;
+  left:50%; transform:translateX(-50%); bottom:48px;
+  width:min(790px,92vw); max-height:43vh; overflow:auto; text-align:center;
+  scrollbar-color:#927751 #1c262b; scrollbar-width:thin;
 }
-.intro,
-.end {
-  top: 50%;
-  bottom: auto;
-  transform: translate(-50%, -50%);
-  width: min(510px, 95vw);
-  max-height: 96vh;
-  padding: 24px;
+main::before {
+  content:"CAMPUS JOURNAL";
+  display:block; color:#c2a677; font:700 10px/1.1 Georgia,serif;
+  letter-spacing:.26em; margin:3px 0 5px;
+}
+main[data-phase$="combat"] {
+  border-color:#cf9b70;
+  background:linear-gradient(155deg,#452f2df5,#20262dfb 72%);
+}
+main[data-phase$="combat"]::before { content:"THE DEBATE"; color:#e4b47c; }
+main[data-phase="book_selection"]::before { content:"THE READING ROOM"; }
+main[data-phase$="combat"] h2 { color:#ffe0a5; }
+main.intro::before { content:"AN OWL TOWN ADVENTURE  /  AUTUMN TERM"; margin-bottom:12px; }
+main.end::before { content:"THE FINAL CHAPTER"; }
+.intro,.end {
+  top:50%; bottom:auto; transform:translate(-50%,-50%);
+  width:min(510px,91vw); max-height:91vh; padding:24px;
 }
 .intro {
-  left: 25%;
-  width: min(450px, 46vw);
+  left:26%; width:min(454px,47vw);
+  background:linear-gradient(150deg,#3b3933f9,#17242dfb 60%);
+  text-align:left;
 }
-img {
-  width: 82px;
-  float: left;
-  margin-right: 10px;
+.intro img {
+  width:66px; height:66px; object-fit:contain; float:left;
+  margin:0 12px 5px 0; filter:drop-shadow(0 3px 3px #10151a);
 }
-h1,
-h2 {
-  color: #ffcf71;
-  margin: 0;
-  line-height: 1.1;
-}
+h1,h2 { color:var(--gold); margin:0; line-height:1.1; font-weight:normal; }
 h1 {
-  font-size: 48px;
-  text-shadow: 2px 3px #813924;
+  font-size:clamp(30px,4.2vw,52px);
+  letter-spacing:-.035em; text-shadow:1px 2px #392d25,0 3px 5px #151b22;
 }
-small,
-aside,
-footer,
-header {
-  font: bold 13px/1.5 system-ui;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-}
-p {
-  white-space: pre-line;
-  margin: 8px 0;
-}
-.intro p {
-  clear: both;
-  padding-top: 10px;
-}
+h2 { font-size:clamp(19px,2.2vw,27px); }
+small,aside,footer,header { font:600 12px/1.45 system-ui,sans-serif; letter-spacing:.07em; }
+small { color:#c6ab82; font-size:10px; text-transform:uppercase; }
+p { white-space:pre-line; margin:7px 0; }
+.intro p { clear:both; padding:11px 0 9px; border-bottom:1px solid #8a75515c; }
 button {
-  color: #ffedc0;
-  background: #293854;
-  border: 1px solid #9b845d;
-  padding: 9px 13px;
-  font: bold 16px Georgia;
-  margin: 4px;
-  cursor: pointer;
-  border-radius: 3px;
+  position:relative; color:var(--paper); background:linear-gradient(#38484a,#263338);
+  border:1px solid #8e7957; box-shadow:inset 0 0 0 1px #1a252b;
+  padding:8px 13px; font:600 15px Georgia,serif; margin:4px 3px;
+  cursor:pointer; border-radius:1px;
 }
-button:hover,
-button:focus-visible {
-  background: #ffd37d;
-  color: #172038;
+button:hover,button:focus-visible {
+  background:linear-gradient(#e7c78b,#bc945c); color:#1b2429;
+  border-color:#ffe1a4; outline:1px solid #e7c78b; outline-offset:2px;
 }
+button:active { transform:translateY(1px); }
 .intro button {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-  margin: 6px 0;
-  font-size: 19px;
+  display:flex; justify-content:space-between; align-items:center;
+  width:100%; margin:6px 0; font-size:17px; text-align:left;
 }
-em {
-  font: bold 11px system-ui;
-  letter-spacing: 0.4px;
+em { font:600 10px/1.3 system-ui,sans-serif; letter-spacing:.03em; opacity:.9; text-align:right; margin-left:8px; }
+b { color:var(--gold); }
+header { top:17px; left:17px; min-width:250px; padding:10px 14px; }
+header b { font:700 18px Georgia,serif; }
+.knowledge-track {
+  display:block; height:5px; background:#111a21; border:1px solid #846d49; margin-top:6px;
 }
-b {
-  color: #ffd078;
-}
-header {
-  top: 20px;
-  left: 20px;
-}
-aside {
-  right: 20px;
-  top: 20px;
-  text-align: right;
-}
-aside:empty {
-  display: none;
-}
+.knowledge-track i { display:block; height:100%; background:linear-gradient(90deg,#8b9a6e,#d9c586); }
+aside { right:17px; top:17px; text-align:right; pointer-events:none; color:#d4c3a2; }
+aside:empty { display:none; }
+aside .area-name { display:block; font:normal 21px Georgia,serif; color:var(--gold); letter-spacing:0; }
+aside .eyebrow { display:block; color:#c2a677; font-size:9px; letter-spacing:.22em; text-transform:uppercase; }
 footer {
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  text-align: center;
-  padding: 8px;
-  border: 0;
-  font-size: 12px;
-  pointer-events: none;
+  bottom:0; left:0; width:100%; text-align:center; padding:7px;
+  border:0; border-top:1px solid #967b54; outline:none; font-size:11px;
+  color:#cbb894; pointer-events:none; box-shadow:none;
 }
-@media (max-height: 700px) {
-  main {
-    font-size: 15px;
-    padding: 8px;
-    bottom: 43px;
-  }
-  .intro {
-    padding: 13px;
-  }
-  button {
-    padding: 6px;
-  }
+.compact p { display:none; }
+main:not(.intro):not(.end) { padding:7px 12px 9px; }
+main:not(.intro):not(.end) p { max-height:18vh; overflow:auto; }
+@media(max-height:700px) {
+  main { font-size:14px; bottom:40px; }
+  .intro { padding:13px 15px; }
+  .intro p { padding:6px 0; }
+  .intro button { padding:6px 9px; margin:4px 0; }
+  button { padding:6px 9px; }
 }
-
-.compact p {
-  display: none;
-}
-main:not(.intro):not(.end) {
-  padding: 7px 12px;
-}
-main:not(.intro):not(.end) p {
-  max-height: 18vh;
-  overflow: auto;
-}
-aside {
-  pointer-events: none;
+@media(max-width:660px) {
+  .intro { left:50%; width:min(440px,91vw); }
+  header,aside { top:9px; padding:6px 9px; font-size:10px; }
+  header { left:9px; min-width:0; }
+  aside { right:9px; }
+  aside .area-name { font-size:16px; }
+  main { width:94vw; }
 }
