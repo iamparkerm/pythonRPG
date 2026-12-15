@@ -28,3 +28,5 @@ The playable prototype is preserved in history at e4d8aaf. This pass changes onl
 - Added browser assertions for viewport fit, framebuffer size, journal phases and objective HUD, retaining the existing full victory/restart/library smoke route.
 
 Validation: the preceding section documents the **prototype's** successful tests only. This art pass was edited through GitHub; full build and browser verification are not yet established because the editing environment could not download the repository and its npm dependencies. Run `pnpm.cmd run build` and `pnpm.cmd test` from web on Windows; inspect the resulting JPGs and play the new scene. If a fresh installation rejects the frozen lockfile, use `pnpm.cmd install --no-frozen-lockfile` as a local workaround. No deployment or merge.
+
+CI follow-up: added a browser build/smoke workflow restricted to rpg-3d pushes affecting web code, with screenshot artifacts. GitHub Actions confirmed dependency installation and the TypeScript/Vite production build; the original Python test job also passed. The Playwright step was still running at last observation (run 49611141078), so no new visual playthrough is claimed.
