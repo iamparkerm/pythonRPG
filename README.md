@@ -1,4 +1,4 @@
-# Owl Town RPG · 3D campus edition
+# Owl Town RPG · Autumn Term
 
 On the rpg-3d branch, choose one of the original five students and reach 16 knowledge to join the free speech rally in Red Square. The game retains the original 2018 satire, including offensive language.
 
@@ -12,7 +12,9 @@ pnpm install --frozen-lockfile
 pnpm run dev
 ```
 
-Open the local URL Vite prints. Allow a few seconds for Python to load. Refreshing resets the session.
+Open the local URL Vite prints. Allow a few seconds for Python to load. Refreshing resets the session. If pnpm rejects the frozen lockfile on a fresh Windows installation, run `pnpm.cmd install --no-frozen-lockfile` locally instead.
+
+The Autumn Term presentation uses original pixel-textured architecture, a warm October sky, individual student outfits, articulated walk and debate animations, campus noticeboards and an aged-brass journal UI. The original Python game is still authoritative.
 
 | Input | Action |
 | --- | --- |
