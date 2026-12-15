@@ -22,15 +22,27 @@ function chime(hz: number) {
   osc.start();
   osc.stop(audio.currentTime + 2);
 }
+// Sparse, original modal bell motif. No downloaded audio or autoplay.
+const motif = [196, 294, 392, 440, 330, 294, 247, 220];
 let beat = 0;
-setInterval(
-  () => chime([196, 294, 392, 494, 330, 294, 247, 220][beat++ % 8]),
-  2400,
-);
+function ambience() {
+  if (!audio || muted || audio.state !== "running") return;
+  const note=motif[beat++ % motif.length];
+  const now=audio.currentTime;
+  for(const [frequency,level] of [[note,0.014],[note*1.5,0.004]]){
+    const osc=audio.createOscillator(), gain=audio.createGain();
+    osc.type="sine"; osc.frequency.value=frequency;
+    gain.gain.setValueAtTime(0.0001,now);
+    gain.gain.exponentialRampToValueAtTime(level,now+0.07);
+    gain.gain.exponentialRampToValueAtTime(0.0001,now+2.2);
+    osc.connect(gain).connect(audio.destination);osc.start(now);osc.stop(now+2.25);
+  }
+}
+setInterval(ambience, 2800);
 run(() => {
   if (!phase || phase === "character_selection") return false;
   const { area: zone, target } = location();
-  const title = zone + "<br><b>Reach 16 knowledge · Rally</b>";
+  const title = '<span class="eyebrow">Autumn term · Campus</span><span class="area-name">' + zone + '</span><span>Objective: <b>16 knowledge</b> · Rally</span>';
   if (area.innerHTML !== title) area.innerHTML = title;
   if (near !== target) {
     near = target;
@@ -109,12 +121,16 @@ async function start() {
       "　 ✦ " +
       charges +
       "　 Books " +
-      books;
+      books +
+      '<span class="knowledge-track" aria-hidden="true"><i style="width:' +
+      Math.max(0, Math.min(100, (k / Math.max(1, maximum)) * 100)) +
+      '%"></i></span>';
     panel.className = intro ? "intro" : end ? "end" : "";
+    panel.dataset.phase = phase;
     panel.innerHTML = intro
       ? '<img src="' +
         owl +
-        '" alt=""><h1>Owl Town</h1><small>Campus RPG　✦　2018</small>'
+        '" alt=""><h1>Owl Town</h1><small>The Red Square Rally　✦　Campus RPG</small>'
       : end
         ? "<h2>" + (phase === "won" ? "THE END" : "Rekt!") + "</h2>"
         : fight
@@ -122,7 +138,7 @@ async function start() {
           : "";
     const p = document.createElement("p");
     p.textContent = intro
-      ? lines[0] + "\nSo which one are you, anyway?"
+      ? lines[0].split("So which one are you, anyway?")[0].trim() + "\nSo which one are you, anyway?"
       : phase === "book_selection"
         ? "Take a book from the shelf."
         : old === "character_selection"
@@ -149,6 +165,7 @@ async function start() {
         (detail ? "<em>" + detail + "</em>" : "");
       b.onclick = () => {
         audio ??= new AudioContext();
+        if (audio.state === "suspended") void audio.resume();
         play(key);
       };
       panel.append(b);
