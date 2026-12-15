@@ -191,11 +191,14 @@ function person(i: number, x: number, z: number) {
   }
   const shadow = new T.Mesh(shadowGeometry,shadowMaterial);
   shadow.rotation.x=-Math.PI/2; shadow.scale.y=0.68; shadow.position.y=0.065; g.add(shadow);
-  return {g, animate(t:number, walk=false) {
+  return {g, animate(t:number, walk=false, debating=false) {
     const stride=walk?Math.sin(t*10.5+x):0;
     body.position.y=walk?Math.abs(stride)*0.045:0.012*Math.sin(t*2+x);
     body.rotation.z=walk?stride*0.035:0.008*Math.sin(t*2+x);
-    arms.forEach((arm,j)=>{arm.rotation.x=stride*(j?0.65:-0.65)+0.035*Math.sin(t*2+x+j);});
+    arms.forEach((arm,j)=>{
+      arm.rotation.x=debating && j===1 ? -0.48-0.22*Math.sin(t*3+x) : stride*(j?0.65:-0.65)+0.035*Math.sin(t*2+x+j);
+      arm.rotation.z=debating && j===1 ? 0.15+0.12*Math.sin(t*2+x) : 0;
+    });
     legs.forEach((leg,j)=>{leg.rotation.x=stride*(j?-0.64:0.64);});
   }};
 }
@@ -285,7 +288,7 @@ for (const s of [-1, 1]) {
 }
 // Open reading room
 box(-10, 0.015, 0, 9, 0.05, 9, 0xb47c51);
-box(-10, 4.6, 0, 10, 0.5, 10, slate);
+const libraryRoof: T.Mesh[] = [box(-10, 4.6, 0, 10, 0.5, 10, slate)];
 for (const x of [-14, -6])
   for (const z of [-4, 4]) box(x, 2.3, z, 0.52, 4.6, 0.52, cream);
 label("LIBRARY", -10, 4.5, 5.02, 5.5);
@@ -293,8 +296,9 @@ for (const x of [-14,-6]) for (const z of [-4,4]) {
   box(x,0.21,z,0.78,0.42,0.78,cream);
   box(x,4.28,z,0.76,0.32,0.76,cream);
 }
-box(-10,4.8,0,10.4,0.25,10.4,cream);
-box(-10,5.1,0,6.4,1.0,6.4,slate,scene,new T.CylinderGeometry(0.8,1,1,4)).rotation.y=Math.PI/4;
+libraryRoof.push(box(-10,4.8,0,10.4,0.25,10.4,cream));
+const roofTop=box(-10,5.1,0,6.4,1.0,6.4,slate,scene,new T.CylinderGeometry(0.8,1,1,4));
+roofTop.rotation.y=Math.PI/4; libraryRoof.push(roofTop);
 label("READ · QUESTION · REPEAT", -10, 3.7,-3.1,6.1);
 for (const x of [-12, -8]) {
   box(x, 1.65, -3.6, 3.8, 3.3, 0.6, 0x61382b);
@@ -464,6 +468,24 @@ export function battle(active: boolean, boss: boolean) {
     students.forEach((s) => (s.g.visible = false));
   } else students.forEach((s) => (s.g.visible = true));
 }
+// Batch repeated static props, windows and architectural details. Animated
+// crowns, encounter markers and roof cutaways retain independent visibility.
+const independent = new Set<T.Object3D>([...crowns,...markers,...libraryRoof,drift]);
+const batches = new Map<string,T.Mesh[]>();
+for(const obj of [...scene.children]){
+  if(!(obj instanceof T.Mesh) || obj instanceof T.InstancedMesh || independent.has(obj) || Array.isArray(obj.material)) continue;
+  const key=obj.geometry.uuid+"/"+obj.material.uuid;
+  const group=batches.get(key) ?? [];
+  group.push(obj); batches.set(key,group);
+}
+for(const group of batches.values()){
+  if(group.length<3)continue;
+  const batch=new T.InstancedMesh(group[0].geometry,group[0].material,group.length);
+  group.forEach((mesh,i)=>{mesh.updateMatrix();batch.setMatrixAt(i,mesh.matrix);scene.remove(mesh);});
+  batch.instanceMatrix.needsUpdate=true;
+  batch.computeBoundingSphere();
+  scene.add(batch);
+}
 const clock = new T.Clock();
 export function run(canWalk: () => boolean) {
   renderer.setAnimationLoop(() => {
@@ -497,8 +519,8 @@ export function run(canWalk: () => boolean) {
           p.copy(next);
       }
     }
-    hero.animate(t, walking && !!move.length());
-    rival.animate(t);
+    hero.animate(t, walking && !!move.length(), rival.g.visible);
+    rival.animate(t, false, rival.g.visible);
     students.forEach((s, i) => {
       s.animate(t);
       markers[i].visible = s.g.visible;
@@ -524,6 +546,8 @@ export function run(canWalk: () => boolean) {
     crowns.forEach(
       (m) => (m.visible = m.position.distanceTo(cam.position) > 4.6),
     );
+    const insideLibrary=location().area==="Library" || (Math.abs(cam.position.x+10)<5.2 && Math.abs(cam.position.z)<5.2);
+    libraryRoof.forEach(m=>m.visible=!insideLibrary);
     for(let i=0;i<drift.count;i++){
       const f=(t*0.13+hash(i,18))%1;
       pose.position.set((hash(i,19)-0.5)*28+Math.sin(t*0.55+i)*1.1,0.1+5.5*(1-f),(hash(i,20)-0.5)*25+Math.cos(t*0.4+i)*0.7);
