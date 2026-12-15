@@ -1,0 +1,39 @@
+name: 3D campus browser check
+on:
+  push:
+    branches: [rpg-3d]
+    paths:
+      - 'web/**'
+      - 'scripts/**'
+      - '.github/workflows/browser-art-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install dependencies
+        run: |
+          npm install -g pnpm@12.29.0
+          pnpm install --no-frozen-lockfile
+      - name: Build
+        run: pnpm run build
+      - name: Playwright gameplay and screenshots
+        run: pnpm test
+      - name: Archive screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: campus-screenshots
+          path: web/*.jpg
+          if-no-files-found: ignore
+          retention-days: 7
